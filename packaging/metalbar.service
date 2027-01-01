@@ -1,0 +1,14 @@
+[Unit]
+Description=Parallax Metalbar (brushed-metal X11 taskbar and launcher for i3)
+Documentation=file:///usr/share/doc/parallax-metalbar/README.md
+After=default.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/metalbar-launch
+Restart=on-failure
+RestartSec=2
+Environment=DISPLAY=:0
+
+[Install]
+WantedBy=default.target

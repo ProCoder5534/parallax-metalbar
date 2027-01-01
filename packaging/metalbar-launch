@@ -1,0 +1,40 @@
+#!/bin/sh
+# Safe X11 + i3 session launcher for Parallax metalbar (used by metalbar.service)
+set -eu
+
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export DISPLAY="${DISPLAY:-:0}"
+export XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}"
+
+# Wait briefly for X11 socket if systemd starts us early during login
+x_num="${DISPLAY#:}"
+x_num="${x_num%%.*}"
+x_sock="/tmp/.X11-unix/X${x_num}"
+i=0
+while [ ! -S "$x_sock" ] && [ "$i" -lt 30 ]; do
+    sleep 0.5
+    i=$((i + 1))
+done
+
+# Auto-detect live i3 IPC socket (wait briefly for i3 startup if needed)
+if [ -z "${I3SOCK:-}" ] || [ ! -S "${I3SOCK:-}" ]; then
+    i=0
+    while [ "$i" -lt 20 ]; do
+        cand="$(ls -t "$XDG_RUNTIME_DIR"/i3/ipc-socket.* 2>/dev/null | head -n 1 || true)"
+        if [ -n "$cand" ] && [ -S "$cand" ]; then
+            export I3SOCK="$cand"
+            break
+        fi
+        if command -v i3 >/dev/null 2>&1; then
+            cand="$(i3 --get-socketpath 2>/dev/null || true)"
+            if [ -n "$cand" ] && [ -S "$cand" ]; then
+                export I3SOCK="$cand"
+                break
+            fi
+        fi
+        sleep 0.5
+        i=$((i + 1))
+    done
+fi
+
+exec /usr/bin/metalbar "$@"

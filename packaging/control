@@ -1,0 +1,13 @@
+Package: parallax-metalbar
+Version: 1.0.0
+Section: x11
+Priority: optional
+Architecture: amd64
+Maintainer: Parallax Linux <dev@parallax.local>
+Depends: libc6, libstdc++6, libgcc-s1, libx11-6, libxext6, libxrandr2, libcairo2, libpango-1.0-0, libpangocairo-1.0-0, libgdk-pixbuf-2.0-0, libglib2.0-0, librsvg2-common
+Recommends: i3-wm, network-manager, pulseaudio-utils | pipewire-pulse
+Description: Brushed-metal X11 taskbar and application launcher for Parallax Linux (i3)
+ A lightweight, pure-X11 (zero Wayland/GTK/Qt) C++20 taskbar, grouped window
+ switcher, persistent pin bar, application launcher, and network/volume/calendar
+ tray suite built specifically for Debian 12 + i3.
+ Includes a systemd --user unit (metalbar.service) for easy startup.
